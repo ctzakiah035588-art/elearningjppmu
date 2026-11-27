@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Log Masuk — e-Learning PMU</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body class="login-body">
+
+  <div class="login-wrapper">
+    <!-- Logo & Header -->
+    <div class="login-header">
+      <div class="login-logo">
+        <div class="logo-circle">PMU</div>
+      </div>
+      <h1>Politeknik Mukah Sarawak</h1>
+      <h2>Jabatan Perdagangan</h2>
+      <p class="login-subtitle">Sistem Pemantauan e-Learning<br/>Sesi Akademik 2026/2027</p>
+    </div>
+
+    <!-- Form Log Masuk -->
+    <div class="login-card">
+      <h3><span class="icon">🔐</span> Log Masuk Penyelaras</h3>
+      <div id="login-error" class="login-error hidden">
+        ⚠️ Nama pengguna atau kata laluan tidak sah.
+      </div>
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="username">Nama Pengguna</label>
+          <input type="text" id="username" placeholder="Masukkan nama pengguna" autocomplete="username" required/>
+        </div>
+        <div class="form-group">
+          <label for="password">Kata Laluan</label>
+          <div class="password-wrapper">
+            <input type="password" id="password" placeholder="Masukkan kata laluan" autocomplete="current-password" required/>
+            <button type="button" class="toggle-pw" onclick="togglePw()">👁</button>
+          </div>
+        </div>
+        <button type="submit" class="btn-login">Log Masuk</button>
+      </form>
+      <p class="login-hint">💡 Gunakan kelayakan yang diberikan oleh Pentadbir ICT PMU</p>
+    </div>
+
+    <div class="login-footer">
+      <p>© 2026 Jabatan Perdagangan, Politeknik Mukah Sarawak</p>
+      <p>Dibangunkan untuk Sesi Akademik 2026/2027</p>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script>
+    function handleLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById('username').value.trim();
+      const pass = document.getElementById('password').value;
+      const auth = PMU_DATA.auth.penyelaras;
+      if (user === auth.username && pass === auth.password) {
+        sessionStorage.setItem('pmu_user', JSON.stringify({ nama: auth.nama, peranan: auth.peranan }));
+        window.location.href = 'dashboard.html';
+      } else {
+        document.getElementById('login-error').classList.remove('hidden');
+        document.getElementById('password').value = '';
+      }
+    }
+    function togglePw() {
+      const pw = document.getElementById('password');
+      pw.type = pw.type === 'password' ? 'text' : 'password';
+    }
+    // Jika sudah log masuk, terus ke dashboard
+    if (sessionStorage.getItem('pmu_user')) window.location.href = 'dashboard.html';
+  </script>
+</body>
+</html>

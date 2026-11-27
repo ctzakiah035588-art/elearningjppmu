@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Papan Pemuka e-Learning — Jabatan Perdagangan PMU</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body class="dashboard-body">
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-logo">PMU</div>
+    <div class="brand-text">
+      <span class="brand-title">e-Learning</span>
+      <span class="brand-sub">Jab. Perdagangan</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="#" class="nav-item active" data-module="eksekutif">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">Papan Pemuka Eksekutif</span>
+    </a>
+    <a href="#" class="nav-item" data-module="pensyarah">
+      <span class="nav-icon">👨‍🏫</span>
+      <span class="nav-label">Pemantauan Pensyarah</span>
+    </a>
+    <a href="#" class="nav-item" data-module="cidos">
+      <span class="nav-icon">📚</span>
+      <span class="nav-label">Pemantauan Kursus CIDOS</span>
+    </a>
+    <a href="#" class="nav-item" data-module="aktiviti">
+      <span class="nav-icon">🎯</span>
+      <span class="nav-label">Aktiviti Pembelajaran Digital</span>
+    </a>
+    <a href="#" class="nav-item" data-module="kpi">
+      <span class="nav-icon">📈</span>
+      <span class="nav-label">KPI &amp; Analisis Prestasi</span>
+    </a>
+    <a href="#" class="nav-item" data-module="laporan">
+      <span class="nav-icon">📄</span>
+      <span class="nav-label">Laporan &amp; CQI</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="sidebar-user">
+      <span class="user-avatar">👤</span>
+      <div class="user-info">
+        <span class="user-name" id="sidebarUserName">Penyelaras</span>
+        <span class="user-role">Penyelaras e-Learning</span>
+      </div>
+    </div>
+    <button class="btn-logout" onclick="logout()">Log Keluar</button>
+  </div>
+</aside>
+
+<!-- ===== TOPBAR ===== -->
+<div class="topbar">
+  <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+  <div class="topbar-title" id="topbarTitle">Papan Pemuka Eksekutif</div>
+  <div class="topbar-right">
+    <button class="btn-notif" onclick="showModule('notifikasi')" title="Notifikasi">
+      🔔 <span class="notif-badge" id="notifBadge">0</span>
+    </button>
+    <div class="topbar-sesi">Sesi 2026/2027 · Sem 1 · Minggu <span id="topMinggu">10</span></div>
+  </div>
+</div>
+
+<!-- ===== MAIN CONTENT ===== -->
+<main class="main-content" id="mainContent">
+
+  <!-- ========== MODUL 1: EKSEKUTIF ========== -->
+  <section class="module" id="mod-eksekutif">
+    <div class="page-header">
+      <h2>Papan Pemuka Eksekutif</h2>
+      <p>Ringkasan keseluruhan pelaksanaan e-Learning — Sesi 2026/2027 Semester 1</p>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid" id="kpiCards"></div>
+
+    <!-- Charts Row -->
+    <div class="charts-row">
+      <div class="chart-card">
+        <h4>📊 Trend Aktiviti Bulanan</h4>
+        <canvas id="chartTrend"></canvas>
+      </div>
+      <div class="chart-card">
+        <h4>🥧 Taburan Status Pematuhan</h4>
+        <canvas id="chartPie"></canvas>
+      </div>
+    </div>
+
+    <!-- Alert: Pensyarah Tidak Patuh -->
+    <div class="alert-section">
+      <h4>⚠️ Pensyarah Memerlukan Perhatian Segera</h4>
+      <div id="alertPensyarah"></div>
+    </div>
+  </section>
+
+  <!-- ========== MODUL 2: PEMANTAUAN PENSYARAH ========== -->
+  <section class="module hidden" id="mod-pensyarah">
+    <div class="page-header">
+      <h2>Pemantauan Pensyarah</h2>
+      <p>Status pematuhan e-Learning bagi semua 20 pensyarah Jabatan Perdagangan</p>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <div class="filter-group">
+        <label>Cari Pensyarah</label>
+        <input type="text" id="cariPensyarah" placeholder="Nama pensyarah..." oninput="filterPensyarah()"/>
+      </div>
+      <div class="filter-group">
+        <label>Status</label>
+        <select id="filterStatus" onchange="filterPensyarah()">
+          <option value="">Semua Status</option>
+          <option value="patuh">Patuh</option>
+          <option value="dalam_proses">Dalam Proses</option>
+          <option value="tidak_patuh">Tidak Patuh</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Jabatan</label>
+        <select id="filterJabatan" onchange="filterPensyarah()">
+          <option value="">Semua Jabatan</option>
+          <option value="Perakaunan">Perakaunan</option>
+          <option value="Pemasaran">Pemasaran</option>
+          <option value="Pengurusan Perniagaan">Pengurusan Perniagaan</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Pensyarah Table -->
+    <div class="table-container">
+      <table class="data-table" id="tablePensyarah">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nama Pensyarah</th>
+            <th>Jabatan</th>
+            <th>Bil. Kursus</th>
+            <th>Total Aktiviti</th>
+            <th>Aktiviti Minggu Ini</th>
+            <th>Skor KPI</th>
+            <th>Status</th>
+            <th>Tindakan</th>
+          </tr>
+        </thead>
+        <tbody id="tablePensyarahBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Modal Butiran Pensyarah -->
+    <div class="modal hidden" id="modalPensyarah">
+      <div class="modal-backdrop" onclick="closeModal('modalPensyarah')"></div>
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3 id="modalNama">—</h3>
+          <button onclick="closeModal('modalPensyarah')">✕</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== MODUL 3: CIDOS ========== -->
+  <section class="module hidden" id="mod-cidos">
+    <div class="page-header">
+      <h2>Pemantauan Kursus CIDOS</h2>
+      <p>Status pengaktifan dan aktiviti bagi 27 kursus dalam sistem CIDOS</p>
+    </div>
+
+    <div class="stats-row" id="cidosStats"></div>
+
+    <div class="filter-bar">
+      <div class="filter-group">
+        <label>Cari Kursus</label>
+        <input type="text" id="cariKursus" placeholder="Kod atau nama kursus..." oninput="filterKursus()"/>
+      </div>
+      <div class="filter-group">
+        <label>Status CIDOS</label>
+        <select id="filterCIDOS" onchange="filterKursus()">
+          <option value="">Semua</option>
+          <option value="aktif">Aktif</option>
+          <option value="tidak_aktif">Tidak Aktif</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Program</label>
+        <select id="filterProgram" onchange="filterKursus()">
+          <option value="">Semua Program</option>
+          <option value="Diploma Perakaunan">Diploma Perakaunan</option>
+          <option value="Diploma Pengurusan Perniagaan">Diploma Pengurusan Perniagaan</option>
+          <option value="Diploma Perbankan">Diploma Perbankan</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Kod Kursus</th>
+            <th>Nama Kursus</th>
+            <th>Program</th>
+            <th>Pensyarah</th>
+            <th>Bil. Pelajar</th>
+            <th>Bahan Dimuat Naik</th>
+            <th>Forum</th>
+            <th>Kuiz</th>
+            <th>Tugasan</th>
+            <th>Status CIDOS</th>
+            <th>Pematuhan Muat Naik</th>
+          </tr>
+        </thead>
+        <tbody id="tableKursusBody"></tbody>
+      </table>
+    </div>
+
+    <div class="chart-card" style="margin-top:1.5rem">
+      <h4>📊 Bahan Dimuat Naik Mengikut Kursus (10 Teratas)</h4>
+      <canvas id="chartCIDOS" height="80"></canvas>
+    </div>
+  </section>
+
+  <!-- ========== MODUL 4: AKTIVITI DIGITAL ========== -->
+  <section class="module hidden" id="mod-aktiviti">
+    <div class="page-header">
+      <h2>Aktiviti Pembelajaran Digital</h2>
+      <p>Rekod dan analisis aktiviti pengajaran digital pensyarah sepanjang semester</p>
+    </div>
+
+    <div class="charts-row">
+      <div class="chart-card">
+        <h4>📅 Frekuensi Muat Naik Mingguan</h4>
+        <canvas id="chartAktMinggu"></canvas>
+      </div>
+      <div class="chart-card">
+        <h4>🏆 Perbandingan Aktiviti Antara Pensyarah</h4>
+        <canvas id="chartAktPensyarah"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card" style="margin-top:1.5rem">
+      <h4>🗓️ Peta Haba Pematuhan Muat Naik — 16 Minggu Semester</h4>
+      <div class="heatmap-container" id="heatmapGrid"></div>
+      <div class="heatmap-legend">
+        <span class="hm-box hm-done"></span> Muat Naik Selesai &nbsp;
+        <span class="hm-box hm-miss"></span> Tiada Muat Naik
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== MODUL 5: KPI ========== -->
+  <section class="module hidden" id="mod-kpi">
+    <div class="page-header">
+      <h2>KPI &amp; Analisis Prestasi</h2>
+      <p>Penilaian prestasi e-Learning pensyarah berdasarkan petunjuk utama prestasi</p>
+    </div>
+
+    <div class="kpi-rubrik-row" id="kpiRubrik"></div>
+
+    <div class="charts-row">
+      <div class="chart-card">
+        <h4>📊 Skor KPI Semua Pensyarah</h4>
+        <canvas id="chartKPIBar" height="100"></canvas>
+      </div>
+      <div class="chart-card">
+        <h4>📈 Trend KPI Bulanan (Jan–Jun 2027)</h4>
+        <canvas id="chartKPITrend"></canvas>
+      </div>
+    </div>
+
+    <div class="table-container" style="margin-top:1.5rem">
+      <h4 style="margin-bottom:0.75rem">📋 Senarai Skor KPI Individu</h4>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Nama Pensyarah</th><th>Total Aktiviti</th>
+            <th>Skor KPI (%)</th><th>Tahap Prestasi</th><th>Catatan</th>
+          </tr>
+        </thead>
+        <tbody id="tableKPI"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ========== MODUL 6: LAPORAN & CQI ========== -->
+  <section class="module hidden" id="mod-laporan">
+    <div class="page-header">
+      <h2>Laporan &amp; CQI</h2>
+      <p>Jana laporan rasmi dan cadangan penambahbaikan berterusan (CQI)</p>
+    </div>
+
+    <div class="laporan-grid">
+      <!-- Jana Laporan -->
+      <div class="laporan-card">
+        <div class="laporan-icon">📄</div>
+        <h4>Laporan Pematuhan Mingguan</h4>
+        <p>Laporan status pematuhan muat naik aktiviti e-Learning bagi minggu semasa</p>
+        <div class="form-group">
+          <label>Pilih Minggu</label>
+          <select id="pilihMinggu">
+            <option value="10">Minggu 10 (Semasa)</option>
+            <option value="9">Minggu 9</option>
+            <option value="8">Minggu 8</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="cetakLaporan('mingguan')">🖨️ Cetak / Jana PDF</button>
+      </div>
+
+      <div class="laporan-card">
+        <div class="laporan-icon">📊</div>
+        <h4>Laporan KPI Pensyarah</h4>
+        <p>Laporan analisis pencapaian KPI e-Learning keseluruhan pensyarah jabatan</p>
+        <div class="form-group">
+          <label>Semester</label>
+          <select id="pilihSem">
+            <option>Semester 1 2026/2027</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="cetakLaporan('kpi')">🖨️ Cetak / Jana PDF</button>
+      </div>
+
+      <div class="laporan-card">
+        <div class="laporan-icon">📚</div>
+        <h4>Laporan Status CIDOS</h4>
+        <p>Laporan pengaktifan dan kandungan kursus dalam sistem CIDOS</p>
+        <div class="form-group">
+          <label>Program</label>
+          <select id="pilihProg">
+            <option value="">Semua Program</option>
+            <option>Diploma Perakaunan</option>
+            <option>Diploma Pengurusan Perniagaan</option>
+            <option>Diploma Perbankan</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="cetakLaporan('cidos')">🖨️ Cetak / Jana PDF</button>
+      </div>
+
+      <div class="laporan-card">
+        <div class="laporan-icon">📥</div>
+        <h4>Eksport Data (CSV)</h4>
+        <p>Muat turun data mentah pensyarah dan kursus dalam format CSV untuk analisis lanjut</p>
+        <div class="form-group">
+          <label>Jenis Data</label>
+          <select id="pilihEksport">
+            <option value="pensyarah">Data Pensyarah</option>
+            <option value="kursus">Data Kursus CIDOS</option>
+          </select>
+        </div>
+        <button class="btn-gold" onclick="eksportCSV()">⬇️ Muat Turun CSV</button>
+      </div>
+    </div>
+
+    <!-- CQI Section -->
+    <div class="cqi-section">
+      <h3>🔄 Cadangan Penambahbaikan Berterusan (CQI)</h3>
+      <div class="cqi-grid" id="cqiGrid"></div>
+    </div>
+
+    <!-- Print Area (hidden, used for printing) -->
+    <div id="printArea" class="hidden"></div>
+  </section>
+
+  <!-- ========== MODUL NOTIFIKASI ========== -->
+  <section class="module hidden" id="mod-notifikasi">
+    <div class="page-header">
+      <h2>Pusat Notifikasi</h2>
+      <p>Semua amaran, peringatan dan maklumat sistem e-Learning</p>
+    </div>
+    <div id="notifList"></div>
+  </section>
+
+</main>
+
+<!-- ===== SCRIPTS ===== -->
+<script src="js/data.js"></script>
+<script>
+// ============================================================
+// AUTH CHECK
+// ============================================================
+(function() {
+  const u = sessionStorage.getItem('pmu_user');
+  if (!u) { window.location.href = 'index.html'; return; }
+  const user = JSON.parse(u);
+  document.getElementById('sidebarUserName').textContent = user.nama.split(' ').slice(0,2).join(' ');
+})();
+
+function logout() {
+  sessionStorage.removeItem('pmu_user');
+  window.location.href = 'index.html';
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+let activeModule = 'eksekutif';
+let chartsInit = {};
+
+function showModule(mod) {
+  document.querySelectorAll('.module').forEach(m => m.classList.add('hidden'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const el = document.getElementById('mod-' + mod);
+  if (el) el.classList.remove('hidden');
+  const nav = document.querySelector('[data-module="' + mod + '"]');
+  if (nav) nav.classList.add('active');
+  activeModule = mod;
+  const titles = {
+    eksekutif: 'Papan Pemuka Eksekutif',
+    pensyarah: 'Pemantauan Pensyarah',
+    cidos: 'Pemantauan Kursus CIDOS',
+    aktiviti: 'Aktiviti Pembelajaran Digital',
+    kpi: 'KPI & Analisis Prestasi',
+    laporan: 'Laporan & CQI',
+    notifikasi: 'Pusat Notifikasi'
+  };
+  document.getElementById('topbarTitle').textContent = titles[mod] || '';
+  if (!chartsInit[mod]) { initModule(mod); chartsInit[mod] = true; }
+}
+
+document.querySelectorAll('.nav-item').forEach(n => {
+  n.addEventListener('click', function(e) {
+    e.preventDefault();
+    showModule(this.dataset.module);
+  });
+});
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('collapsed');
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function statusBadge(s) {
+  const map = { patuh: ['badge-green','Patuh'], dalam_proses: ['badge-yellow','Dalam Proses'], tidak_patuh: ['badge-red','Tidak Patuh'] };
+  const [cls, lbl] = map[s] || ['badge-grey','—'];
+  return `<span class="badge ${cls}">${lbl}</span>`;
+}
+function kpiTahap(skor) {
+  if (skor >= 85) return ['Cemerlang','badge-green'];
+  if (skor >= 70) return ['Baik','badge-blue'];
+  if (skor >= 55) return ['Memuaskan','badge-yellow'];
+  return ['Perlu Penambahbaikan','badge-red'];
+}
+function namaById(id) {
+  const p = PMU_DATA.pensyarah.find(x => x.id === id);
+  return p ? p.nama.split(' ').slice(0,3).join(' ') : '—';
+}
+
+// ============================================================
+// MODUL 1: EKSEKUTIF
+// ============================================================
+function initEksekutif() {
+  const s = PMU_DATA.statistik;
+  document.getElementById('topMinggu').textContent = PMU_DATA.sistem.mingguSemasa;
+
+  // KPI Cards
+  const cards = [
+    { icon:'👨‍🏫', label:'Jumlah Pensyarah', nilai: s.totalPensyarah, sub:'Jabatan Perdagangan', kls:'kpi-blue' },
+    { icon:'✅', label:'Pensyarah Patuh', nilai: s.patuh + ' / ' + s.totalPensyarah, sub: s.peratusPatuh + '% kadar pematuhan', kls:'kpi-green' },
+    { icon:'📚', label:'Kursus CIDOS Aktif', nilai: s.kursusAktif + ' / ' + s.totalKursus, sub:'Kursus diaktifkan', kls:'kpi-gold' },
+    { icon:'📤', label:'Jumlah Aktiviti Dimuat', nilai: s.totalAktiviti, sub:'Sepanjang semester', kls:'kpi-purple' },
+    { icon:'⚠️', label:'Tidak Patuh', nilai: s.tidakPatuh, sub:'Memerlukan tindakan', kls:'kpi-red' },
+    { icon:'📊', label:'Purata Skor KPI', nilai: s.avgKPI + '%', sub:'Semua pensyarah', kls:'kpi-teal' }
+  ];
+  document.getElementById('kpiCards').innerHTML = cards.map(c =>
+    `<div class="kpi-card ${c.kls}">
+      <div class="kpi-icon">${c.icon}</div>
+      <div class="kpi-info">
+        <div class="kpi-nilai">${c.nilai}</div>
+        <div class="kpi-label">${c.label}</div>
+        <div class="kpi-sub">${c.sub}</div>
+      </div>
+    </div>`
+  ).join('');
+
+  // Trend Chart
+  const tCtx = document.getElementById('chartTrend').getContext('2d');
+  new Chart(tCtx, {
+    type: 'line',
+    data: {
+      labels: PMU_DATA.trendBulanan.bulan,
+      datasets: [
+        { label:'Aktiviti Dimuat', data: PMU_DATA.trendBulanan.aktivitiDimuat, borderColor:'#1a4fa0', backgroundColor:'rgba(26,79,160,0.1)', tension:0.4, fill:true },
+        { label:'Pensyarah Patuh', data: PMU_DATA.trendBulanan.pensyarahPatuh, borderColor:'#FFB800', backgroundColor:'rgba(255,184,0,0.1)', tension:0.4, fill:true }
+      ]
+    },
+    options: { responsive:true, plugins:{ legend:{ position:'bottom' } } }
+  });
+
+  // Pie Chart
+  const pCtx = document.getElementById('chartPie').getContext('2d');
+  new Chart(pCtx, {
+    type:'doughnut',
+    data: {
+      labels:['Patuh','Dalam Proses','Tidak Patuh'],
+      datasets:[{ data:[s.patuh, s.dalamProses, s.tidakPatuh], backgroundColor:['#28a745','#ffc107','#dc3545'], borderWidth:2 }]
+    },
+    options:{ responsive:true, plugins:{ legend:{ position:'bottom' } } }
+  });
+
+  // Alert Pensyarah
+  const tidak = PMU_DATA.pensyarah.filter(p => p.status !== 'patuh');
+  document.getElementById('alertPensyarah').innerHTML = tidak.map(p =>
+    `<div class="alert-row ${p.status === 'tidak_patuh' ? 'alert-red' : 'alert-yellow'}">
+      <span class="alert-name">${p.nama}</span>
+      <span class="badge ${p.status === 'tidak_patuh' ? 'badge-red' : 'badge-yellow'}">${p.status === 'tidak_patuh' ? 'Tidak Patuh' : 'Dalam Proses'}</span>
+      <span class="alert-kpi">KPI: ${p.skorKPI}%</span>
+      <span class="alert-info">Aktiviti minggu ini: ${p.aktivitiMingguIni}</span>
+    </div>`
+  ).join('');
+}
+
+// ============================================================
+// MODUL 2: PENSYARAH
+// ============================================================
+let _pensyarahData = [];
+
+function initPensyarah() {
+  _pensyarahData = [...PMU_DATA.pensyarah];
+  renderPensyarahTable(_pensyarahData);
+}
+
+function renderPensyarahTable(data) {
+  document.getElementById('tablePensyarahBody').innerHTML = data.map((p, i) =>
+    `<tr>
+      <td>${i+1}</td>
+      <td><strong>${p.nama}</strong></td>
+      <td>${p.jabatan}</td>
+      <td>${p.kursus.length}</td>
+      <td>${p.totalAktiviti}</td>
+      <td>${p.aktivitiMingguIni === 0 ? '<span style="color:#dc3545">0 ⚠️</span>' : p.aktivitiMingguIni}</td>
+      <td>
+        <div class="kpi-bar-wrap">
+          <div class="kpi-bar-fill" style="width:${p.skorKPI}%;background:${p.skorKPI>=85?'#28a745':p.skorKPI>=70?'#1a4fa0':p.skorKPI>=55?'#ffc107':'#dc3545'}"></div>
+          <span>${p.skorKPI}%</span>
+        </div>
+      </td>
+      <td>${statusBadge(p.status)}</td>
+      <td><button class="btn-sm" onclick="lihatPensyarah('${p.id}')">Lihat</button></td>
+    </tr>`
+  ).join('');
+}
+
+function filterPensyarah() {
+  const cari = document.getElementById('cariPensyarah').value.toLowerCase();
+  const status = document.getElementById('filterStatus').value;
+  const jabatan = document.getElementById('filterJabatan').value;
+  const filtered = PMU_DATA.pensyarah.filter(p =>
+    (!cari || p.nama.toLowerCase().includes(cari)) &&
+    (!status || p.status === status) &&
+    (!jabatan || p.jabatan === jabatan)
+  );
+  renderPensyarahTable(filtered);
+}
+
+function lihatPensyarah(id) {
+  const p = PMU_DATA.pensyarah.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('modalNama').textContent = p.nama;
+  const kursusDetail = p.kursus.map(kId => {
+    const k = PMU_DATA.kursus.find(x => x.id === kId);
+    return k ? `<tr><td>${k.id}</td><td>${k.nama}</td><td>${k.bahanDimuat}</td><td><span class="badge ${k.statusCIDOS==='aktif'?'badge-green':'badge-red'}">${k.statusCIDOS==='aktif'?'Aktif':'Tidak Aktif'}</span></td></tr>` : '';
+  }).join('');
+  const [tahap, cls] = kpiTahap(p.skorKPI);
+  document.getElementById('modalBody').innerHTML = `
+    <div class="modal-info-grid">
+      <div><span>Jabatan:</span> ${p.jabatan}</div>
+      <div><span>Skor KPI:</span> <strong class="${cls.replace('badge-','text-')}">${p.skorKPI}%</strong></div>
+      <div><span>Tahap Prestasi:</span> <span class="badge ${cls}">${tahap}</span></div>
+      <div><span>Total Aktiviti:</span> ${p.totalAktiviti}</div>
+      <div><span>Aktiviti Minggu Ini:</span> ${p.aktivitiMingguIni}</div>
+      <div><span>Status:</span> ${statusBadge(p.status)}</div>
+    </div>
+    <h4 style="margin-top:1rem">Kursus Diajar (${p.kursus.length})</h4>
+    <table class="data-table"><thead><tr><th>Kod</th><th>Nama Kursus</th><th>Bahan Dimuat</th><th>Status CIDOS</th></tr></thead>
+    <tbody>${kursusDetail}</tbody></table>`;
+  document.getElementById('modalPensyarah').classList.remove('hidden');
+}
+
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+// ============================================================
+// MODUL 3: CIDOS
+// ============================================================
+function initCIDOS() {
+  const aktif = PMU_DATA.kursus.filter(k => k.statusCIDOS === 'aktif').length;
+  const tidakAktif = PMU_DATA.kursus.filter(k => k.statusCIDOS === 'tidak_aktif').length;
+  const totalBahan = PMU_DATA.kursus.reduce((s, k) => s + k.bahanDimuat, 0);
+  const totalPelajar = PMU_DATA.kursus.reduce((s, k) => s + k.pelajar, 0);
+
+  document.getElementById('cidosStats').innerHTML = [
+    { label:'Kursus Aktif', nilai: aktif, kls:'stat-green' },
+    { label:'Kursus Tidak Aktif', nilai: tidakAktif, kls:'stat-red' },
+    { label:'Jumlah Bahan Dimuat', nilai: totalBahan, kls:'stat-blue' },
+    { label:'Jumlah Pelajar Berdaftar', nilai: totalPelajar, kls:'stat-gold' }
+  ].map(s => `<div class="stat-mini ${s.kls}"><div class="stat-nilai">${s.nilai}</div><div class="stat-lbl">${s.label}</div></div>`).join('');
+
+  renderKursusTable(PMU_DATA.kursus);
+
+  // Bar Chart CIDOS
+  const top10 = [...PMU_DATA.kursus].sort((a,b) => b.bahanDimuat - a.bahanDimuat).slice(0,10);
+  const ctx = document.getElementById('chartCIDOS').getContext('2d');
+  new Chart(ctx, {
+    type:'bar',
+    data: {
+      labels: top10.map(k => k.id),
+      datasets: [{ label:'Bahan Dimuat Naik', data: top10.map(k => k.bahanDimuat),
+        backgroundColor: top10.map(k => k.statusCIDOS === 'aktif' ? '#1a4fa0' : '#dc3545') }]
+    },
+    options: { responsive:true, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true } } }
+  });
+}
+
+function renderKursusTable(data) {
+  document.getElementById('tableKursusBody').innerHTML = data.map((k, i) => {
+    const selesai = k.aktivitiMinggu.slice(0, PMU_DATA.sistem.mingguSemasa).filter(x => x === 1).length;
+    const pct = Math.round((selesai / PMU_DATA.sistem.mingguSemasa) * 100);
+    return `<tr>
+      <td>${i+1}</td>
+      <td><strong>${k.id}</strong></td>
+      <td>${k.nama}</td>
+      <td><small>${k.program}</small></td>
+      <td><small>${namaById(k.pensyarahId)}</small></td>
+      <td>${k.pelajar}</td>
+      <td>${k.bahanDimuat}</td>
+      <td>${k.forum}</td>
+      <td>${k.kuiz}</td>
+      <td>${k.tugasan}</td>
+      <td><span class="badge ${k.statusCIDOS==='aktif'?'badge-green':'badge-red'}">${k.statusCIDOS==='aktif'?'Aktif':'Tidak Aktif'}</span></td>
+      <td>
+        <div class="kpi-bar-wrap">
+          <div class="kpi-bar-fill" style="width:${pct}%;background:${pct>=80?'#28a745':pct>=50?'#ffc107':'#dc3545'}"></div>
+          <span>${pct}%</span>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function filterKursus() {
+  const cari = document.getElementById('cariKursus').value.toLowerCase();
+  const status = document.getElementById('filterCIDOS').value;
+  const prog = document.getElementById('filterProgram').value;
+  const f = PMU_DATA.kursus.filter(k =>
+    (!cari || k.id.toLowerCase().includes(cari) || k.nama.toLowerCase().includes(cari)) &&
+    (!status || k.statusCIDOS === status) &&
+    (!prog || k.program === prog)
+  );
+  renderKursusTable(f);
+}
+
+// ============================================================
+// MODUL 4: AKTIVITI DIGITAL
+// ============================================================
+function initAktiviti() {
+  // Frekuensi mingguan (jumlah semua pensyarah per minggu 1-10)
+  const mingguan = Array.from({length:10}, (_, i) =>
+    PMU_DATA.kursus.reduce((s, k) => s + (k.aktivitiMinggu[i] || 0), 0)
+  );
+  const ctx1 = document.getElementById('chartAktMinggu').getContext('2d');
+  new Chart(ctx1, {
+    type:'bar',
+    data: {
+      labels: Array.from({length:10}, (_,i) => 'Minggu '+(i+1)),
+      datasets:[{ label:'Jumlah Aktiviti Dimuat', data: mingguan, backgroundColor:'#1a4fa0' }]
+    },
+    options:{ responsive:true, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true } } }
+  });
+
+  // Perbandingan aktiviti antara pensyarah
+  const sorted = [...PMU_DATA.pensyarah].sort((a,b) => b.totalAktiviti - a.totalAktiviti);
+  const ctx2 = document.getElementById('chartAktPensyarah').getContext('2d');
+  new Chart(ctx2, {
+    type:'bar',
+    data: {
+      labels: sorted.map(p => p.nama.split(' ')[0] + ' ' + p.nama.split(' ')[1]),
+      datasets:[{ label:'Total Aktiviti', data: sorted.map(p => p.totalAktiviti),
+        backgroundColor: sorted.map(p => p.status==='patuh'?'#28a745':p.status==='dalam_proses'?'#ffc107':'#dc3545') }]
+    },
+    options:{ indexAxis:'y', responsive:true, plugins:{ legend:{ display:false } }, scales:{ x:{ beginAtZero:true } } }
+  });
+
+  // Heatmap
+  const heatmap = document.getElementById('heatmapGrid');
+  let html = '<div class="heatmap-labels"><div class="hm-corner"></div>';
+  for (let w = 1; w <= 16; w++) html += `<div class="hm-week-lbl">M${w}</div>`;
+  html += '</div>';
+  PMU_DATA.pensyarah.forEach(p => {
+    html += `<div class="heatmap-row"><div class="hm-name">${p.nama.split(' ')[0]}</div>`;
+    // Ambil kursus pertama pensyarah untuk data heatmap
+    const k = PMU_DATA.kursus.find(c => c.id === p.kursus[0]);
+    for (let w = 0; w < 16; w++) {
+      const done = k ? k.aktivitiMinggu[w] : 0;
+      const future = w >= PMU_DATA.sistem.mingguSemasa;
+      html += `<div class="hm-cell ${future?'hm-future':done?'hm-done':'hm-miss'}" title="${p.nama} Minggu ${w+1}: ${future?'Belum bermula':done?'Selesai':'Tiada muat naik'}"></div>`;
+    }
+    html += '</div>';
+  });
+  heatmap.innerHTML = html;
+}
+
+// ============================================================
+// MODUL 5: KPI
+// ============================================================
+function initKPI() {
+  const s = PMU_DATA.statistik;
+  document.getElementById('kpiRubrik').innerHTML = [
+    { label:'Sasaran Jabatan', nilai:'≥ 80%', kls:'rubrik-blue', icon:'🎯' },
+    { label:'Purata KPI Semasa', nilai: s.avgKPI + '%', kls: s.avgKPI>=80?'rubrik-green':'rubrik-yellow', icon:'📊' },
+    { label:'Pensyarah Cemerlang (≥85%)', nilai: PMU_DATA.pensyarah.filter(p=>p.skorKPI>=85).length, kls:'rubrik-green', icon:'🏆' },
+    { label:'Pensyarah Perlu Pembangunan (<70%)', nilai: PMU_DATA.pensyarah.filter(p=>p.skorKPI<70).length, kls:'rubrik-red', icon:'⚠️' }
+  ].map(r => `<div class="rubrik-card ${r.kls}"><span class="rubrik-icon">${r.icon}</span><div class="rubrik-nilai">${r.nilai}</div><div class="rubrik-lbl">${r.label}</div></div>`).join('');
+
+  // Bar Chart KPI
+  const sorted = [...PMU_DATA.pensyarah].sort((a,b) => b.skorKPI - a.skorKPI);
+  const ctx1 = document.getElementById('chartKPIBar').getContext('2d');
+  new Chart(ctx1, {
+    type:'bar',
+    data: {
+      labels: sorted.map(p => p.nama.split(' ')[0]),
+      datasets:[{ label:'Skor KPI (%)', data: sorted.map(p => p.skorKPI),
+        backgroundColor: sorted.map(p => p.skorKPI>=85?'#28a745':p.skorKPI>=70?'#1a4fa0':p.skorKPI>=55?'#ffc107':'#dc3545') }]
+    },
+    options:{ responsive:true, plugins:{ legend:{ display:false } }, scales:{ y:{ min:0, max:100,
+      ticks:{ callback: v => v + '%' } } } }
+  });
+
+  // Trend KPI
+  const ctx2 = document.getElementById('chartKPITrend').getContext('2d');
+  new Chart(ctx2, {
+    type:'line',
+    data: {
+      labels: PMU_DATA.trendBulanan.bulan,
+      datasets:[{ label:'Purata KPI Jabatan (%)', data:[62,68,72,76,78,80], borderColor:'#1a4fa0', backgroundColor:'rgba(26,79,160,0.1)', tension:0.4, fill:true },
+        { label:'Sasaran (80%)', data:[80,80,80,80,80,80], borderColor:'#FFB800', borderDash:[6,4], tension:0 }]
+    },
+    options:{ responsive:true, plugins:{ legend:{ position:'bottom' } }, scales:{ y:{ min:0, max:100 } } }
+  });
+
+  // Jadual KPI
+  const sorted2 = [...PMU_DATA.pensyarah].sort((a,b) => b.skorKPI - a.skorKPI);
+  document.getElementById('tableKPI').innerHTML = sorted2.map((p, i) => {
+    const [tahap, cls] = kpiTahap(p.skorKPI);
+    return `<tr>
+      <td>${i+1}</td>
+      <td>${p.nama}</td>
+      <td>${p.totalAktiviti}</td>
+      <td><div class="kpi-bar-wrap"><div class="kpi-bar-fill" style="width:${p.skorKPI}%;background:${p.skorKPI>=85?'#28a745':p.skorKPI>=70?'#1a4fa0':p.skorKPI>=55?'#ffc107':'#dc3545'}"></div><span>${p.skorKPI}%</span></div></td>
+      <td><span class="badge ${cls}">${tahap}</span></td>
+      <td>${p.skorKPI>=85?'Teruskan amalan terbaik':p.skorKPI>=70?'Tingkatkan frekuensi muat naik':p.skorKPI>=55?'Perlu bimbingan e-Learning':'Sila berjumpa Penyelaras segera'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ============================================================
+// MODUL 6: LAPORAN & CQI
+// ============================================================
+function initLaporan() {
+  const cqi = [
+    { isu:'3 kursus CIDOS masih belum diaktifkan', cadangan:'Hubungi pensyarah berkenaan dan tetapkan tarikh akhir pengaktifan pada 1 Disember 2026', keutamaan:'Tinggi', kls:'cqi-red' },
+    { isu:'5 pensyarah dengan KPI di bawah 70%', cadangan:'Adakan sesi bengkel e-Learning dalaman dan sediakan panduan ringkas penggunaan CIDOS', keutamaan:'Tinggi', kls:'cqi-red' },
+    { isu:'Purata muat naik bahan: 1.6 fail/minggu (di bawah sasaran 2 fail/minggu)', cadangan:'Tetapkan KPI minimum 2 bahan pembelajaran per minggu dan pantau secara mingguan', keutamaan:'Sederhana', kls:'cqi-yellow' },
+    { isu:'Penggunaan forum CIDOS masih rendah (avg 2.8 forum/kursus)', cadangan:'Galakkan pensyarah menggunakan forum untuk perbincangan secara berkala', keutamaan:'Sederhana', kls:'cqi-yellow' },
+    { isu:'3 pensyarah tidak muat naik aktiviti minggu semasa', cadangan:'Hantar peringatan automatik setiap Rabu dan Jumaat kepada pensyarah yang belum memuat naik', keutamaan:'Tinggi', kls:'cqi-red' }
+  ];
+  document.getElementById('cqiGrid').innerHTML = cqi.map((c,i) =>
+    `<div class="cqi-card ${c.kls}">
+      <div class="cqi-num">${i+1}</div>
+      <div class="cqi-content">
+        <div class="cqi-isu">⚠️ <strong>${c.isu}</strong></div>
+        <div class="cqi-cadangan">💡 ${c.cadangan}</div>
+        <span class="badge ${c.keutamaan==='Tinggi'?'badge-red':'badge-yellow'}">Keutamaan: ${c.keutamaan}</span>
+      </div>
+    </div>`
+  ).join('');
+}
+
+// ============================================================
+// LAPORAN CETAK
+// ============================================================
+function cetakLaporan(jenis) {
+  const s = PMU_DATA.statistik;
+  const sys = PMU_DATA.sistem;
+  let content = '';
+
+  if (jenis === 'mingguan') {
+    const minggu = document.getElementById('pilihMinggu').value;
+    content = `
+      <style>
+        body { font-family: Arial, sans-serif; padding: 20px; color: #000; }
+        h1 { color: #003399; border-bottom: 3px solid #FFB800; padding-bottom:8px; }
+        table { width:100%; border-collapse:collapse; margin-top:16px; }
+        th { background:#003399; color:#fff; padding:8px; text-align:left; }
+        td { padding:7px 8px; border-bottom:1px solid #ddd; }
+        .header-info { margin-bottom:20px; background:#f5f7fa; padding:12px; border-left:4px solid #003399; }
+        .footer-rpt { margin-top:30px; font-size:11px; color:#666; border-top:1px solid #ccc; padding-top:8px; }
+      </style>
+      <h1>LAPORAN PEMATUHAN e-LEARNING MINGGUAN</h1>
+      <div class="header-info">
+        <strong>Jabatan:</strong> ${sys.jabatan}, ${sys.institusi}<br/>
+        <strong>Sesi:</strong> ${sys.sesi} &nbsp;|&nbsp; <strong>Semester:</strong> ${sys.semester}<br/>
+        <strong>Minggu Laporan:</strong> Minggu ${minggu}<br/>
+        <strong>Tarikh Jana:</strong> ${new Date().toLocaleDateString('ms-MY')}<br/>
+        <strong>Penyelaras:</strong> ${sys.penyelaras}
+      </div>
+      <h3>RINGKASAN EKSEKUTIF</h3>
+      <table><tr><th>Petunjuk</th><th>Nilai</th></tr>
+        <tr><td>Jumlah Pensyarah</td><td>${s.totalPensyarah}</td></tr>
+        <tr><td>Pensyarah Patuh</td><td>${s.patuh} (${s.peratusPatuh}%)</td></tr>
+        <tr><td>Pensyarah Dalam Proses</td><td>${s.dalamProses}</td></tr>
+        <tr><td>Pensyarah Tidak Patuh</td><td>${s.tidakPatuh}</td></tr>
+      </table>
+      <h3>SENARAI STATUS PEMATUHAN PENSYARAH</h3>
+      <table><tr><th>#</th><th>Nama Pensyarah</th><th>Jabatan</th><th>Aktiviti Minggu Ini</th><th>Status</th></tr>
+        ${PMU_DATA.pensyarah.map((p,i) =>
+          `<tr><td>${i+1}</td><td>${p.nama}</td><td>${p.jabatan}</td><td>${p.aktivitiMingguIni}</td><td>${p.status==='patuh'?'✅ Patuh':p.status==='dalam_proses'?'⚠️ Dalam Proses':'❌ Tidak Patuh'}</td></tr>`
+        ).join('')}
+      </table>
+      <div class="footer-rpt">Laporan ini dijana secara automatik oleh Sistem Pemantauan e-Learning Jabatan Perdagangan PMU.</div>`;
+  } else if (jenis === 'kpi') {
+    content = `
+      <style>body{font-family:Arial,sans-serif;padding:20px}h1{color:#003399;border-bottom:3px solid #FFB800;padding-bottom:8px}table{width:100%;border-collapse:collapse;margin-top:16px}th{background:#003399;color:#fff;padding:8px;text-align:left}td{padding:7px 8px;border-bottom:1px solid #ddd}.header-info{margin-bottom:20px;background:#f5f7fa;padding:12px;border-left:4px solid #003399}</style>
+      <h1>LAPORAN KPI e-LEARNING PENSYARAH</h1>
+      <div class="header-info"><strong>Jabatan:</strong> ${sys.jabatan}, ${sys.institusi}<br/><strong>Sesi:</strong> ${sys.sesi} · ${sys.semester}<br/><strong>Tarikh Jana:</strong> ${new Date().toLocaleDateString('ms-MY')}</div>
+      <h3>SENARAI SKOR KPI</h3>
+      <table><tr><th>#</th><th>Nama Pensyarah</th><th>Skor KPI</th><th>Tahap</th></tr>
+        ${[...PMU_DATA.pensyarah].sort((a,b)=>b.skorKPI-a.skorKPI).map((p,i)=>{
+          const [t] = kpiTahap(p.skorKPI);
+          return `<tr><td>${i+1}</td><td>${p.nama}</td><td>${p.skorKPI}%</td><td>${t}</td></tr>`;
+        }).join('')}
+      </table>
+      <p><strong>Purata KPI Jabatan: ${s.avgKPI}%</strong></p>`;
+  } else {
+    content = `
+      <style>body{font-family:Arial,sans-serif;padding:20px}h1{color:#003399;border-bottom:3px solid #FFB800;padding-bottom:8px}table{width:100%;border-collapse:collapse;margin-top:16px}th{background:#003399;color:#fff;padding:8px;text-align:left}td{padding:7px 8px;border-bottom:1px solid #ddd}.header-info{margin-bottom:20px;background:#f5f7fa;padding:12px;border-left:4px solid #003399}</style>
+      <h1>LAPORAN STATUS KURSUS CIDOS</h1>
+      <div class="header-info"><strong>Jabatan:</strong> ${sys.jabatan}, ${sys.institusi}<br/><strong>Sesi:</strong> ${sys.sesi}<br/><strong>Tarikh Jana:</strong> ${new Date().toLocaleDateString('ms-MY')}</div>
+      <table><tr><th>#</th><th>Kod Kursus</th><th>Nama Kursus</th><th>Pensyarah</th><th>Bahan Dimuat</th><th>Status CIDOS</th></tr>
+        ${PMU_DATA.kursus.map((k,i)=>`<tr><td>${i+1}</td><td>${k.id}</td><td>${k.nama}</td><td>${namaById(k.pensyarahId)}</td><td>${k.bahanDimuat}</td><td>${k.statusCIDOS==='aktif'?'✅ Aktif':'❌ Tidak Aktif'}</td></tr>`).join('')}
+      </table>`;
+  }
+
+  const win = window.open('', '_blank');
+  win.document.write('<!DOCTYPE html><html><body>' + content + '</body></html>');
+  win.document.close();
+  win.print();
+}
+
+// ============================================================
+// EKSPORT CSV
+// ============================================================
+function eksportCSV() {
+  const jenis = document.getElementById('pilihEksport').value;
+  let csv = '', fn = '';
+  if (jenis === 'pensyarah') {
+    fn = 'data-pensyarah-pmu.csv';
+    csv = 'No,Nama,Jabatan,Bil Kursus,Total Aktiviti,Skor KPI,Status\n';
+    PMU_DATA.pensyarah.forEach((p,i) => {
+      csv += `${i+1},"${p.nama}","${p.jabatan}",${p.kursus.length},${p.totalAktiviti},${p.skorKPI},"${p.status}"\n`;
+    });
+  } else {
+    fn = 'data-kursus-cidos-pmu.csv';
+    csv = 'No,Kod,Nama Kursus,Program,Pensyarah,Pelajar,Bahan Dimuat,Status CIDOS\n';
+    PMU_DATA.kursus.forEach((k,i) => {
+      csv += `${i+1},"${k.id}","${k.nama}","${k.program}","${namaById(k.pensyarahId)}",${k.pelajar},${k.bahanDimuat},"${k.statusCIDOS}"\n`;
+    });
+  }
+  const blob = new Blob(['\uFEFF' + csv], { type:'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = fn;
+  a.click();
+}
+
+// ============================================================
+// NOTIFIKASI
+// ============================================================
+function initNotifikasi() {
+  const belumDibaca = PMU_DATA.notifikasi.filter(n => !n.dibaca).length;
+  document.getElementById('notifBadge').textContent = belumDibaca;
+  document.getElementById('notifList').innerHTML = PMU_DATA.notifikasi.map(n =>
+    `<div class="notif-item ${n.dibaca?'notif-read':'notif-unread'}">
+      <span class="notif-icon">${n.jenis === 'amaran' ? '⚠️' : 'ℹ️'}</span>
+      <div class="notif-content">
+        <div class="notif-msg">${n.mesej}</div>
+        <div class="notif-time">${n.masa}</div>
+      </div>
+      <span class="badge ${n.jenis==='amaran'?'badge-red':'badge-blue'}">${n.jenis==='amaran'?'Amaran':'Info'}</span>
+    </div>`
+  ).join('');
+}
+
+// ============================================================
+// INIT MODULES
+// ============================================================
+function initModule(mod) {
+  if (mod === 'eksekutif') initEksekutif();
+  else if (mod === 'pensyarah') initPensyarah();
+  else if (mod === 'cidos') initCIDOS();
+  else if (mod === 'aktiviti') initAktiviti();
+  else if (mod === 'kpi') initKPI();
+  else if (mod === 'laporan') initLaporan();
+  else if (mod === 'notifikasi') initNotifikasi();
+}
+
+// Muatkan modul pertama
+window.addEventListener('DOMContentLoaded', () => {
+  initNotifikasi(); // untuk badge
+  chartsInit['notifikasi'] = true;
+  initModule('eksekutif');
+  chartsInit['eksekutif'] = true;
+});
+</script>
+</body>
+</html>
